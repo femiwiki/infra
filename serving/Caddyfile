@@ -688,6 +688,12 @@ http://127.0.0.1:{$FW_METRICS_PORT} {
 			}
 		}
 	}
+
+	# The admin endpoint's :2019 is shared by every Caddy on the host, so it
+	# cannot tell two containers apart
+	handle /metrics {
+		metrics
+	}
 }
 
 # A port of this container's own, so the healthcheck cannot be answered by the
