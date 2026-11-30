@@ -44,12 +44,16 @@ receivers:
               action: drop
 %{ if type == "app" ~}
 
-        # Caddy, on its admin endpoint
+        # Caddy, on each container's metrics port: 9180 and 9181 alternate with
+        # the generation, 9182 is the otter container of femiwiki/caddy-mwcache#225
         - job_name: integrations/caddy
           static_configs:
-            - targets: [127.0.0.1:2019]
+%{ for port in [9180, 9181, 9182] ~}
+            - targets: [127.0.0.1:${port}]
               labels:
                 instance: ${name}
+                port: "${port}"
+%{ endfor ~}
           metric_relabel_configs:
             - source_labels: [__name__]
               regex: caddy_rate_limit_.+
