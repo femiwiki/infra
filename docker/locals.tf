@@ -1,12 +1,18 @@
 locals {
   # The ProxySQL switch rolls the wiki like a deploy, so it moves the generation too
-  fastcgi_generation = 230 + (var.proxysql_enabled ? 1 : 0)
+  fastcgi_generation = 231 + (var.proxysql_enabled ? 1 : 0)
   # The generation whose fastcgi runs update.php as it starts, set with an image
   # that changes the schema; it lapses once the generation moves on
   schema_update_generation = 181
 
   # Caddy's route to the chart renderer, the same every generation
   chart_proxy_port = 8090
+  # Where the http container of this generation takes MediaWiki's PURGEs
+  purge_port = 8070 + local.fastcgi_generation % 2
+
+  # Runs http_otter beside http, for femiwiki/caddy-mwcache#225
+  mwcache_compare  = true
+  otter_purge_port = 8072
 
   # To the OpenTelemetry Collector on the host, which ships them to Loki. Async,
   # so a container still starts while the Collector is down.
