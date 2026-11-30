@@ -2,6 +2,44 @@ module "caddyfile" {
   source = "./caddyfile"
 }
 
+# What every http container runs with but its ports
+locals {
+  http_env = {
+    FW_CRAWLER_AGENTS  = "(?i)(bot|spider|crawl|Claude-Web|meta-external)",
+    FW_GOOGLE_CRAWLERS = join(" ", [for l in split("\n", file("../serving/google-crawlers.txt")) : l if trimspace(l) != "" && !startswith(l, "#")]),
+
+    # Exempts loopback and Chrome on iOS from the image's default; see femiwiki#523
+    FW_BOTLIKE             = "!remote_ip('127.0.0.0/8') && ((header_regexp('User-Agent', '(Chrome|Chromium|Edg|CriOS)/') && ((!header_regexp('Sec-Ch-Ua', '.') && !header_regexp('User-Agent', 'CriOS/')) || !header_regexp('Priority', '.') || header_regexp('Accept-Language', 'q=0\\\\.5'))) || !header_regexp('User-Agent', '(Mozilla/5\\\\.0|Opera)'))"
+    FW_CRAWLER_EVENTS      = "10",
+    FW_CRAWLER_LEAN_EVENTS = "3",
+    FW_DYNAMIC_EVENTS      = "120",
+    FW_EXPENSIVE_EVENTS    = "60",
+    FW_EXPENSIVE_IP_EVENTS = "15",
+
+    FW_CADDYFILE        = module.caddyfile.text,
+    FW_ROBOTS_TXT       = file("../serving/robots.txt"),
+    FW_DEAD_URLS        = join("\n", [for l in split("\n", file("../serving/dead-urls.txt")) : l if trimspace(l) != "" && !startswith(l, "#")]),
+    AWS_REGION          = "ap-northeast-2",
+    S3_USE_IAM_PROVIDER = "true",
+    S3_HOST             = data.terraform_remote_state.aws.outputs.caddy_certs_s3_host,
+    S3_BUCKET           = data.terraform_remote_state.aws.outputs.caddy_certs_bucket,
+    S3_PREFIX           = "caddycerts",
+
+    AWS_SHARED_CREDENTIALS_FILE = "${local.roles_anywhere_dir}/credentials",
+    AWS_CONFIG_FILE             = "${local.roles_anywhere_dir}/credentials",
+    AWS_EC2_METADATA_DISABLED   = "true",
+
+    FW_RATE_LIMIT_S3_HOST   = data.terraform_remote_state.aws.outputs.rate_limit_s3_host,
+    FW_RATE_LIMIT_S3_BUCKET = data.terraform_remote_state.aws.outputs.rate_limit_bucket,
+
+    FW_CHART_PROXY_PORT    = local.chart_proxy_port,
+    FW_CHART_RENDERER_HOST = trimsuffix(trimprefix(data.terraform_remote_state.aws.outputs.chart_renderer_url, "https://"), "/"),
+
+    # Used only when Caddy cannot fetch CloudFront's ranges from AWS at start
+    FW_TRUSTED_PROXIES = join(" ", split("\n", trimspace(file("../serving/cloudfront-origin-facing.txt")))),
+  }
+}
+
 resource "docker_container" "http" {
   for_each = toset(local.app_hosts.containers)
 
@@ -38,46 +76,91 @@ resource "docker_container" "http" {
   }
 
   env = [
-    for k, v in {
+    for k, v in merge(local.http_env, {
       FW_PROBE_PORT   = 8080 + local.fastcgi_generation % 2,
       FW_METRICS_PORT = 9180 + local.fastcgi_generation % 2,
+      FW_PURGE_PORT   = local.purge_port,
 
       PHP_FPM_LISTEN        = 9000 + local.fastcgi_generation % 2,
       PHP_FPM_STATUS_LISTEN = 9200 + local.fastcgi_generation % 2,
+    }) : "${k}=${v}"
+  ]
 
-      FW_CRAWLER_AGENTS  = "(?i)(bot|spider|crawl|Claude-Web|meta-external)",
-      FW_GOOGLE_CRAWLERS = join(" ", [for l in split("\n", file("../serving/google-crawlers.txt")) : l if trimspace(l) != "" && !startswith(l, "#")]),
+  upload {
+    file        = "${local.roles_anywhere_dir}/certificate.pem"
+    content     = tls_locally_signed_cert.roles_anywhere["caddy"].cert_pem
+    permissions = "0644"
+  }
 
-      # Exempts loopback and Chrome on iOS from the image's default; see femiwiki#523
-      FW_BOTLIKE             = "!remote_ip('127.0.0.0/8') && ((header_regexp('User-Agent', '(Chrome|Chromium|Edg|CriOS)/') && ((!header_regexp('Sec-Ch-Ua', '.') && !header_regexp('User-Agent', 'CriOS/')) || !header_regexp('Priority', '.') || header_regexp('Accept-Language', 'q=0\\\\.5'))) || !header_regexp('User-Agent', '(Mozilla/5\\\\.0|Opera)'))"
-      FW_CRAWLER_EVENTS      = "10",
-      FW_CRAWLER_LEAN_EVENTS = "3",
-      FW_DYNAMIC_EVENTS      = "120",
-      FW_EXPENSIVE_EVENTS    = "60",
-      FW_EXPENSIVE_IP_EVENTS = "15",
+  upload {
+    file        = "${local.roles_anywhere_dir}/private-key.pem"
+    content     = tls_private_key.roles_anywhere["caddy"].private_key_pem
+    permissions = "0600"
+  }
 
-      FW_CADDYFILE        = module.caddyfile.text,
-      FW_ROBOTS_TXT       = file("../serving/robots.txt"),
-      FW_DEAD_URLS        = join("\n", [for l in split("\n", file("../serving/dead-urls.txt")) : l if trimspace(l) != "" && !startswith(l, "#")]),
-      AWS_REGION          = "ap-northeast-2",
-      S3_USE_IAM_PROVIDER = "true",
-      S3_HOST             = data.terraform_remote_state.aws.outputs.caddy_certs_s3_host,
-      S3_BUCKET           = data.terraform_remote_state.aws.outputs.caddy_certs_bucket,
-      S3_PREFIX           = "caddycerts",
+  upload {
+    file        = "${local.roles_anywhere_dir}/credentials"
+    content     = "[default]\ncredential_process = ${local.caddy_aws_credentials}\n"
+    permissions = "0644"
+  }
 
-      AWS_SHARED_CREDENTIALS_FILE = "${local.roles_anywhere_dir}/credentials",
-      AWS_CONFIG_FILE             = "${local.roles_anywhere_dir}/credentials",
-      AWS_EC2_METADATA_DISABLED   = "true",
+  ulimit {
+    hard = 65536
+    name = "nofile"
+    soft = 32768
+  }
 
-      FW_RATE_LIMIT_S3_HOST   = data.terraform_remote_state.aws.outputs.rate_limit_s3_host,
-      FW_RATE_LIMIT_S3_BUCKET = data.terraform_remote_state.aws.outputs.rate_limit_bucket,
+  labels {
+    label = "autoheal"
+    value = "true"
+  }
+}
 
-      FW_CHART_PROXY_PORT    = local.chart_proxy_port,
-      FW_CHART_RENDERER_HOST = trimsuffix(trimprefix(data.terraform_remote_state.aws.outputs.chart_renderer_url, "https://"), "/"),
+# The otter side of the side-by-side run in femiwiki/caddy-mwcache#225: a second
+# Caddy on :80 beside the live ristretto one, on ports of its own
+resource "docker_container" "http_otter" {
+  for_each = local.mwcache_compare ? toset(local.app_hosts.containers) : toset([])
 
-      # Used only when Caddy cannot fetch CloudFront's ranges from AWS at start
-      FW_TRUSTED_PROXIES = join(" ", split("\n", trimspace(file("../serving/cloudfront-origin-facing.txt")))),
-    } : "${k}=${v}"
+  docker_host  = local.docker_hosts[each.key]
+  name         = "http-otter"
+  log_driver   = "fluentd"
+  log_opts     = local.log_opts
+  image        = local.femiwiki_image
+  command      = ["caddy-run"]
+  restart      = "always"
+  init         = true
+  network_mode = "host"
+  memory       = 384
+  memory_swap  = 768
+
+  wait                  = true
+  wait_timeout          = 60
+  stop_signal           = "SIGTERM"
+  destroy_grace_seconds = 30
+
+  # Its ports and name stay, so it is replaced after the new http is up
+  depends_on = [docker_container.fastcgi, docker_container.http]
+
+  healthcheck {
+    test         = ["CMD-SHELL", "curl -sf http://127.0.0.1:$${FW_PROBE_PORT}/health-check"]
+    interval     = "5s"
+    timeout      = "3s"
+    retries      = 7
+    start_period = "1m0s"
+  }
+
+  env = [
+    for k, v in merge(local.http_env, {
+      FW_PROBE_PORT   = 8082,
+      FW_METRICS_PORT = 9182,
+      FW_PURGE_PORT   = local.otter_purge_port,
+
+      # The live generation's php-fpm, which it shares with that http
+      PHP_FPM_LISTEN        = 9000 + local.fastcgi_generation % 2,
+      PHP_FPM_STATUS_LISTEN = 9200 + local.fastcgi_generation % 2,
+
+      FW_MWCACHE_BACKEND = "otter",
+    }) : "${k}=${v}"
   ]
 
   upload {
@@ -164,9 +247,10 @@ locals {
     })
 
     WG_BOUNCE_HANDLER_INTERNAL_IPS = "10.20.0.0/16"
-    WG_CDN_SERVERS                 = "127.0.0.1:80"
-    WG_INTERNAL_SERVER             = "http://127.0.0.1:80"
-    WG_MEMCACHED_SERVERS           = "127.0.0.1:11211"
+    # Each Caddy's own purge port, as :80 hands a PURGE to only one of them
+    WG_CDN_SERVERS       = join(",", concat(["127.0.0.1:${local.purge_port}"], local.mwcache_compare ? ["127.0.0.1:${local.otter_purge_port}"] : []))
+    WG_INTERNAL_SERVER   = "http://127.0.0.1:80"
+    WG_MEMCACHED_SERVERS = "127.0.0.1:11211"
     # The C client. The pure-PHP one spends about 14% of a page's CPU on its
     # sockets (#1073); the pecl keys start cold under pecl/ (#1134)
     FW_MAIN_CACHE    = "memcached-pecl"
