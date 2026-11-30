@@ -10,6 +10,10 @@ locals {
   # Where the http container of this generation takes MediaWiki's PURGEs
   purge_port = 8070 + local.fastcgi_generation % 2
 
+  # Runs http_otter beside http, for femiwiki/caddy-mwcache#225
+  mwcache_compare  = false
+  otter_purge_port = 8072
+
   # To the OpenTelemetry Collector on the host, which ships them to Loki. Async,
   # so a container still starts while the Collector is down.
   log_opts = {
