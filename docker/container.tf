@@ -41,6 +41,7 @@ resource "docker_container" "http" {
     for k, v in {
       FW_PROBE_PORT   = 8080 + local.fastcgi_generation % 2,
       FW_METRICS_PORT = 9180 + local.fastcgi_generation % 2,
+      FW_PURGE_PORT   = local.purge_port,
 
       PHP_FPM_LISTEN        = 9000 + local.fastcgi_generation % 2,
       PHP_FPM_STATUS_LISTEN = 9200 + local.fastcgi_generation % 2,
@@ -164,9 +165,10 @@ locals {
     })
 
     WG_BOUNCE_HANDLER_INTERNAL_IPS = "10.20.0.0/16"
-    WG_CDN_SERVERS                 = "127.0.0.1:80"
-    WG_INTERNAL_SERVER             = "http://127.0.0.1:80"
-    WG_MEMCACHED_SERVERS           = "127.0.0.1:11211"
+    # Each Caddy's own purge port, as :80 hands a PURGE to only one of them
+    WG_CDN_SERVERS       = "127.0.0.1:${local.purge_port}"
+    WG_INTERNAL_SERVER   = "http://127.0.0.1:80"
+    WG_MEMCACHED_SERVERS = "127.0.0.1:11211"
     # The C client. The pure-PHP one spends about 14% of a page's CPU on its
     # sockets (#1073); the pecl keys start cold under pecl/ (#1134)
     FW_MAIN_CACHE    = "memcached-pecl"
