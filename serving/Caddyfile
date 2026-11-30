@@ -110,6 +110,38 @@
 	vars_regexp {http.request.orig_uri} {$FW_EXPORT_URI:(?i)(^/w/|[?&]title=)(특수|%ED%8A%B9%EC%88%98|Special)(:|%3A)(내보내기|%EB%82%B4%EB%B3%B4%EB%82%B4%EA%B8%B0|Export)(/|%2F|&|\?|$)}
 }
 
+# The mwcache store, shared by the site and the purge port: the same options
+# give both the same cache. FW_MWCACHE_BACKEND picks ristretto or otter.
+(mwcache_backend_ristretto) {
+	# A budget in bytes: 64 MiB holds about 6,300 responses of the size this
+	# wiki serves. num_counters wants about ten times that (femiwiki/caddy-mwcache#225).
+	ristretto {
+		num_counters {$FW_MWCACHE_NUM_COUNTERS:14000}
+		max_cost_bytes {$FW_MWCACHE_MAX_COST_BYTES:67108864}
+		buffer_items 64
+	}
+}
+
+(mwcache_backend_otter) {
+	otter {
+		max_weight_bytes {$FW_MWCACHE_MAX_COST_BYTES:67108864}
+	}
+}
+
+(mwcache_store) {
+	import mwcache_backend_{$FW_MWCACHE_BACKEND:ristretto}
+	purge_acl {
+		172.31.0.0/16
+		10.20.0.0/16
+		127.0.0.1
+	}
+	# The key holds the host: www serves the same pages, and MediaWiki
+	# purges through 127.0.0.1 ($wgInternalServer). See femiwiki/caddy-mwcache#170.
+	host_alias femiwiki.com www.femiwiki.com 127.0.0.1 localhost
+	# A page per Accept-Language, for $wgULSLanguageDetection. See femiwiki/caddy-mwcache#188.
+	vary_accept_language
+}
+
 femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 	tls {
 		dns route53
@@ -534,28 +566,7 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 		-utm_id
 	}
 	mwcache {
-		# A budget in bytes rather than a count of entries. 64 MiB holds about
-		# 1,400 responses of the size this wiki serves, well above the 595
-		# distinct addresses an ordinary twenty minutes asks for, and leaves
-		# room under this container's limit. num_counters wants to be about ten
-		# times the entries the budget holds. ignore_internal_cost is gone with
-		# the count: ristretto's per entry overhead is memory really used, so a
-		# budget in bytes wants it counted.
-		ristretto {
-			num_counters {$FW_MWCACHE_NUM_COUNTERS:14000}
-			max_cost_bytes {$FW_MWCACHE_MAX_COST_BYTES:67108864}
-			buffer_items 64
-		}
-		purge_acl {
-			172.31.0.0/16
-			10.20.0.0/16
-			127.0.0.1
-		}
-		# The key holds the host: www serves the same pages, and MediaWiki
-		# purges through 127.0.0.1 ($wgInternalServer). See femiwiki/caddy-mwcache#170.
-		host_alias femiwiki.com www.femiwiki.com 127.0.0.1 localhost
-		# A page per Accept-Language, for $wgULSLanguageDetection. See femiwiki/caddy-mwcache#188.
-		vary_accept_language
+		import mwcache_store
 		# Cache-Control for skin icons and other files MediaWiki links with a
 		# version hash, which browsers otherwise revalidate on every page
 		static {
@@ -662,6 +673,20 @@ http://127.0.0.1:{$FW_CHART_PROXY_PORT:8090} {
 	}
 }
 
+# PURGEs from MediaWiki, on a port of this container's own: on :80 the kernel
+# hands each to one of the Caddys sharing it. See femiwiki/caddy-mwcache#225.
+http://127.0.0.1:{$FW_PURGE_PORT:8070} {
+	bind 127.0.0.1
+
+	@purge method PURGE
+	handle @purge {
+		mwcache {
+			import mwcache_store
+		}
+	}
+	respond 404
+}
+
 # php-fpm's status page and opcache for Alloy on the host. infra alternates
 # every port here per generation, the way it does the probe port, so the
 # previous container cannot answer for the new one. The status page has a port
@@ -687,6 +712,12 @@ http://127.0.0.1:{$FW_METRICS_PORT} {
 				split .php
 			}
 		}
+	}
+
+	# The admin endpoint's :2019 is shared by every Caddy on the host, so it
+	# cannot tell two containers apart
+	handle /metrics {
+		metrics
 	}
 }
 
