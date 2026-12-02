@@ -56,7 +56,7 @@ resource "docker_container" "http" {
   memory_swap  = 768
 
   wait                  = true
-  wait_timeout          = 60
+  wait_timeout          = 120
   stop_signal           = "SIGTERM"
   destroy_grace_seconds = 30
 
