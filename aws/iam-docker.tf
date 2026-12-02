@@ -1,6 +1,6 @@
 module "infra_docker" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.2"
   name               = "infra-docker"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to apply the docker workspace."
@@ -184,7 +184,7 @@ data "aws_iam_policy_document" "infra_docker" {
 
 module "infra_docker_plan" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.2"
   name               = "infra-docker-plan"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to plan the docker workspace through the read-only Docker API."
