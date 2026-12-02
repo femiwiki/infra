@@ -1,6 +1,6 @@
 locals {
   # The ProxySQL switch rolls the wiki like a deploy, so it moves the generation too
-  fastcgi_generation = 236 + (var.proxysql_enabled ? 1 : 0)
+  fastcgi_generation = 237 + (var.proxysql_enabled ? 1 : 0)
   # The generation whose fastcgi runs update.php as it starts, set with an image
   # that changes the schema; it lapses once the generation moves on
   schema_update_generation = 234
@@ -30,5 +30,5 @@ locals {
 
   # The image http, fastcgi and jobrunner all run. The femiwiki/docker-mediawiki
   # bump job rewrites it, together with fastcgi_generation.
-  femiwiki_image = "ghcr.io/femiwiki/femiwiki:2026-12-02T12-59-19a9e606"
+  femiwiki_image = "ghcr.io/femiwiki/femiwiki:2026-12-02T14-10-289efda5"
 }
