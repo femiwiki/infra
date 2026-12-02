@@ -2,7 +2,7 @@
 
 module "caddy_certs" {
   source                                = "terraform-aws-modules/s3-bucket/aws"
-  version                               = "5.17.0"
+  version                               = "5.18.0"
   bucket                                = "caddy-certs-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace                      = "account-regional"
   attach_deny_insecure_transport_policy = true
@@ -134,7 +134,7 @@ locals {
 
 module "state" {
   source                                = "terraform-aws-modules/s3-bucket/aws"
-  version                               = "5.17.0"
+  version                               = "5.18.0"
   bucket                                = "tfstate-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace                      = "account-regional"
   attach_deny_insecure_transport_policy = true
@@ -210,7 +210,7 @@ data "aws_iam_policy_document" "cost_and_usage_bucket" {
 
 module "rate_limit" {
   source                                = "terraform-aws-modules/s3-bucket/aws"
-  version                               = "5.17.0"
+  version                               = "5.18.0"
   bucket                                = "rate-limit-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace                      = "account-regional"
   attach_deny_insecure_transport_policy = true
@@ -247,7 +247,7 @@ moved {
 # The Data Export's monthly line items, read by femiwiki.github.io's collect job
 module "cost_and_usage" {
   source           = "terraform-aws-modules/s3-bucket/aws"
-  version          = "5.17.0"
+  version          = "5.18.0"
   bucket           = "cost-exports-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace = "account-regional"
   attach_policy    = true
@@ -292,7 +292,7 @@ locals {
 
 module "uploads" {
   source           = "terraform-aws-modules/s3-bucket/aws"
-  version          = "5.17.0"
+  version          = "5.18.0"
   bucket           = "uploads-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace = "account-regional"
 
@@ -347,7 +347,7 @@ data "aws_iam_policy_document" "uploads" {
 # Kept where the dump is taken; femiwiki-backups in Tokyo holds the older ones (femiwiki/infra#892)
 module "backups" {
   source           = "terraform-aws-modules/s3-bucket/aws"
-  version          = "5.17.0"
+  version          = "5.18.0"
   bucket           = "backups-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace = "account-regional"
   lifecycle_rule = [
