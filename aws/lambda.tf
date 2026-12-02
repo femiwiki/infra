@@ -404,7 +404,7 @@ data "aws_iam_policy_document" "github_lambda_secrets" {
 }
 
 module "chart_renderer" {
-  source = "git::https://github.com/femiwiki/terraform-aws-mediawiki-chart-renderer.git?ref=v0.1.1"
+  source = "git::https://github.com/femiwiki/terraform-aws-mediawiki-chart-renderer.git?ref=v0.2.0"
 
   issuer     = aws_iam_outbound_web_identity_federation.this.issuer_identifier
   subjects   = [module.mediawiki.arn]
