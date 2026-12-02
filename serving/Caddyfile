@@ -111,7 +111,7 @@
 }
 
 # The mwcache store, shared by the site and the purge port: the same options
-# give both the same cache. FW_MWCACHE_BACKEND picks ristretto or otter.
+# give both the same cache. FW_MWCACHE_BACKEND picks otter (default) or ristretto.
 (mwcache_backend_ristretto) {
 	# A budget in bytes: 64 MiB holds about 6,300 responses of the size this
 	# wiki serves. num_counters wants about ten times that (femiwiki/caddy-mwcache#225).
@@ -129,7 +129,7 @@
 }
 
 (mwcache_store) {
-	import mwcache_backend_{$FW_MWCACHE_BACKEND:ristretto}
+	import mwcache_backend_{$FW_MWCACHE_BACKEND:otter}
 	purge_acl {
 		172.31.0.0/16
 		10.20.0.0/16

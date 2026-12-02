@@ -1,6 +1,6 @@
 locals {
   # The ProxySQL switch rolls the wiki like a deploy, so it moves the generation too
-  fastcgi_generation = 232 + (var.proxysql_enabled ? 1 : 0)
+  fastcgi_generation = 233 + (var.proxysql_enabled ? 1 : 0)
   # The generation whose fastcgi runs update.php as it starts, set with an image
   # that changes the schema; it lapses once the generation moves on
   schema_update_generation = 181
@@ -11,7 +11,7 @@ locals {
   purge_port = 8070 + local.fastcgi_generation % 2
 
   # Runs http_otter beside http, for femiwiki/caddy-mwcache#225
-  mwcache_compare  = true
+  mwcache_compare  = false
   otter_purge_port = 8072
 
   # To the OpenTelemetry Collector on the host, which ships them to Loki. Async,
@@ -30,5 +30,5 @@ locals {
 
   # The image http, fastcgi and jobrunner all run. The femiwiki/docker-mediawiki
   # bump job rewrites it, together with fastcgi_generation.
-  femiwiki_image = "ghcr.io/femiwiki/femiwiki:2026-12-01T02-44-e1bab7f4"
+  femiwiki_image = "ghcr.io/femiwiki/femiwiki:2026-12-01T18-23-ed4df0a8"
 }
