@@ -209,6 +209,12 @@ processors:
       - 'set(log.attributes["service.name"], "publish-dump") where (log.attributes["service.name"] == "fastcgi" or log.attributes["service.name"] == "jobrunner") and IsMatch(log.body, "^publish-dump: ")'
       - set(log.attributes["class"], ParseJSON(log.body)["context"]["exception"]["class"]) where (log.attributes["service.name"] == "fastcgi" or log.attributes["service.name"] == "jobrunner") and IsMatch(log.body, "\"caught_by\":\"entrypoint\"|\"channel\":\"fatal\"")
 
+      # MediaWiki's lines below ERROR by channel and message, numbers left out,
+      # so log_dedup/repeats sends a flood of the same warning once a minute
+      - 'set(log.cache["mediawiki"], ParseJSON(log.body)) where (log.attributes["service.name"] == "fastcgi" or log.attributes["service.name"] == "jobrunner") and IsMatch(log.body, "^\\{\"message\":") and IsMatch(log.body, "\"level\":(100|200|250|300),")'
+      - 'set(log.attributes["repeat"], Concat([log.cache["mediawiki"]["channel"], log.cache["mediawiki"]["message"]], " ")) where log.cache["mediawiki"] != nil'
+      - 'replace_pattern(log.attributes["repeat"], "[0-9]+", "N") where log.attributes["repeat"] != nil'
+
       # php-fpm's copy of a deprecation is counted and dropped; MediaWiki's,
       # which has the URL, is kept at one a minute for each
       - 'set(log.cache["deprecated"], log.body) where log.attributes["service.name"] == "fastcgi" and IsMatch(log.body, "^NOTICE: PHP message: PHP Deprecated: ")'
@@ -247,6 +253,18 @@ processors:
     conditions:
       - log.attributes["deprecation"] != nil
     include_fields: [attributes.deprecation]
+
+  # One line a minute for each, with log_count, the first line's body and the
+  # request it came from; ERROR and above are all kept
+  log_dedup/repeats:
+    interval: 60s
+    conditions:
+      - log.attributes["repeat"] != nil and log.attributes["deprecation"] == nil
+    include_fields: [attributes.service\.name, attributes.repeat]
+
+  transform/drop_repeat:
+    log_statements:
+      - delete_key(log.attributes, "repeat")
 
   groupbyattrs/containers:
     keys: [service.name, container.name]
@@ -390,7 +408,7 @@ service:
 
     logs/containers_kept:
       receivers: [forward/containers]
-      processors: [filter/containers, log_dedup/deprecations, groupbyattrs/containers, transform/host, batch]
+      processors: [filter/containers, log_dedup/deprecations, log_dedup/repeats, transform/drop_repeat, groupbyattrs/containers, transform/host, batch]
       exporters: [otlphttp/logs_service]
 
     metrics/log_counts:
