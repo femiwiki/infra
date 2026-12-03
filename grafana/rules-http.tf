@@ -362,13 +362,14 @@ resource "grafana_rule_group" "femiwiki_http" {
     exec_err_state = "OK"
 
     labels = {
-      impact   = "operators"
+      impact   = "writers"
       severity = "warning"
     }
 
     annotations = {
-      summary = "최근 1시간 동안 방문자에게 오류 페이지로 나간 예외가 {{ printf \"%.0f\" $values.A.Value }}건입니다. 가장 많은 것은 `{{ $labels.class }}` {{ printf \"%.0f\" $values.B.Value }}건입니다. 로그의 요청 id와 주소로 어느 문서나 기능인지 찾습니다."
-      logs    = local.explore_urls.exceptions
+      summary     = "페미위키의 일부 기능에서 오류가 나고 있습니다. 편집을 저장하지 못했다면 잠시 뒤 다시 시도해 주세요."
+      description = "최근 1시간 동안 방문자에게 오류 페이지로 나간 예외가 {{ printf \"%.0f\" $values.A.Value }}건입니다. 가장 많은 것은 `{{ $labels.class }}` {{ printf \"%.0f\" $values.B.Value }}건입니다. 로그의 요청 id와 주소로 어느 문서나 기능인지 찾습니다."
+      logs        = local.explore_urls.exceptions
     }
 
     data {
