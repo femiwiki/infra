@@ -52,7 +52,7 @@ locals {
 
 module "mediawiki" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "mediawiki"
   use_name_prefix          = false
   description              = "MediaWiki's containers, fastcgi and jobrunner, through IAM Roles Anywhere"
@@ -67,7 +67,7 @@ module "mediawiki" {
 
 module "caddy" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "caddy"
   use_name_prefix          = false
   description              = "Caddy's container, http, through IAM Roles Anywhere"

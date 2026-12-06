@@ -60,7 +60,7 @@ resource "aws_iam_group_policy_attachment" "readonly_mfa" {
 # IAM Roles
 module "github_lambda" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "github-lambda"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/lambda to deploy its functions."
@@ -78,7 +78,7 @@ resource "aws_iam_role_policy" "github_lambda" {
 
 module "femiwiki_github_io" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "femiwiki-github-io"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/femiwiki.github.io to read what the site publishes."
@@ -115,7 +115,7 @@ locals {
 
 module "femiwiki" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "Femiwiki"
   use_name_prefix          = false
   description              = "Allows EC2 instances to call AWS services on your behalf."
@@ -128,7 +128,7 @@ module "femiwiki" {
 
 module "database" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "database"
   use_name_prefix          = false
   description              = "EC2 instance(s) running database"
@@ -146,7 +146,7 @@ module "database" {
 
 module "infra_grafana" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-grafana"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to keep the grafana workspace's state in S3."
@@ -165,7 +165,7 @@ resource "aws_iam_role_policy" "infra_grafana" {
 
 module "infra_healthchecks" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-healthchecks"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to keep the healthchecks workspace's state in S3."

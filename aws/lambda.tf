@@ -23,7 +23,7 @@ resource "aws_cloudwatch_log_group" "mastodon_discord" {
 
 module "mastodon_discord" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "mastodon-discord"
   use_name_prefix          = false
   description              = "Execution role for the mastodon-discord Lambda function."
@@ -92,7 +92,7 @@ resource "aws_cloudwatch_log_group" "mastodon_boost" {
 
 module "mastodon_boost" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "mastodon-boost"
   use_name_prefix          = false
   description              = "Execution role for the mastodon-boost Lambda function."
@@ -161,7 +161,7 @@ resource "aws_cloudwatch_log_group" "grafana_github" {
 
 module "grafana_github" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "grafana-github"
   use_name_prefix          = false
   description              = "Execution role for the grafana-github Lambda function."
@@ -226,7 +226,7 @@ resource "aws_cloudwatch_log_group" "sns_discord" {
 
 module "sns_discord" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "sns-discord"
   use_name_prefix          = false
   description              = "Execution role for the sns-discord Lambda function."
@@ -322,7 +322,7 @@ resource "aws_cloudwatch_log_group" "bounce_handler" {
 
 module "bounce_handler" {
   source                   = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version                  = "6.8.2"
+  version                  = "6.11.3"
   name                     = "bounce-handler"
   use_name_prefix          = false
   description              = "Execution role for the bounce-handler Lambda function."

@@ -50,7 +50,7 @@ resource "aws_cloudwatch_event_target" "security_group_rules_tokyo" {
 
 module "security_group_rules_tokyo" {
   source          = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version         = "6.8.2"
+  version         = "6.11.3"
   name            = "security-group-rules-tokyo"
   use_name_prefix = false
   description     = "Lets EventBridge in Tokyo forward security group rule changes to Seoul."
