@@ -182,6 +182,12 @@ locals {
       color       = "c5def5"
     }
 
+    mw1_48 = {
+      name        = "mw1.48"
+      description = "MediaWiki 1.48"
+      color       = "c5def5"
+    }
+
     needs_always_on_service = {
       name        = "needs always-on service"
       description = "Needs another always-on service; kept open until the budget allows"
@@ -310,6 +316,7 @@ locals {
         "mw1_44",
         "mw1_45",
         "mw1_47",
+        "mw1_48",
         "ve",
         "restbase",
         "wikibase",
@@ -340,6 +347,7 @@ locals {
         "mw1_44",
         "mw1_45",
         "mw1_47",
+        "mw1_48",
 
         "femiwiki_discussion_needed",
       ]
@@ -380,8 +388,8 @@ locals {
     (module.tweetbot.name)   = local.base_label_suite
     (module.rankingbot.name) = local.base_label_suite
 
-    (module.femiwiki_skin.name)                  = concat(local.ext_label_suite, ["femiwiki_discussion_needed", "ve", "search", "mw1_35", "mw1_36", "mw1_37", "mw1_39", "mw1_42", "mw1_43", "mw1_44", "mw1_45", "mw1_47"])
-    (module.unified_extension_for_femiwiki.name) = concat(local.ext_label_suite, ["wikibase", "mw1_35", "mw1_36", "mw1_37", "mw1_39", "mw1_42", "mw1_43", "mw1_44", "mw1_45", "mw1_47"])
+    (module.femiwiki_skin.name)                  = concat(local.ext_label_suite, ["femiwiki_discussion_needed", "ve", "search", "mw1_35", "mw1_36", "mw1_37", "mw1_39", "mw1_42", "mw1_43", "mw1_44", "mw1_45", "mw1_47", "mw1_48"])
+    (module.unified_extension_for_femiwiki.name) = concat(local.ext_label_suite, ["wikibase", "mw1_35", "mw1_36", "mw1_37", "mw1_39", "mw1_42", "mw1_43", "mw1_44", "mw1_45", "mw1_47", "mw1_48"])
   }
 
   // Flattening nested structures

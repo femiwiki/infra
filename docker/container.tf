@@ -56,7 +56,7 @@ resource "docker_container" "http" {
   memory_swap  = 768
 
   wait                  = true
-  wait_timeout          = 60
+  wait_timeout          = 120
   stop_signal           = "SIGTERM"
   destroy_grace_seconds = 30
 
@@ -338,7 +338,9 @@ resource "docker_container" "fastcgi" {
       PHP_FPM_PM_MAX_SPARE_SERVERS = "16" # max_children, so the start servers are not reaped before the swap
       PHP_FPM_PM_MAX_REQUESTS      = "200"
 
-      PHP_POST_MAX_SIZE       = "10M"
+      # Special:Upload sends chunks as large as the upload limit, and the form fields
+      # around a chunk need room on top (docker-mediawiki#2023)
+      PHP_POST_MAX_SIZE       = "11M"
       PHP_UPLOAD_MAX_FILESIZE = "10M"
 
       MEDIAWIKI_SKIP_IMPORT_SITES = "1"
