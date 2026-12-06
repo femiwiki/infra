@@ -2,7 +2,7 @@
 # long enough for every investigation so far, which closed within days.
 module "edge_logs" {
   source                                = "terraform-aws-modules/s3-bucket/aws"
-  version                               = "5.17.0"
+  version                               = "5.18.0"
   bucket                                = "edge-logs-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace                      = "account-regional"
   attach_deny_insecure_transport_policy = true
