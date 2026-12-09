@@ -340,8 +340,8 @@ jobs:
   # started, and a required check that has not reported keeps the merge button
   # dead. Nothing reaches main unapplied that way.
   gate:
-    # Dependabot's own run plans nothing, so it skips this job under another name
-    # (#1378); the required check stays missing until an approval's run reports it
+    # Dependabot's own run plans nothing and passes under another name (#1378), as
+    # a skipped job shows its name expression unevaluated
     name: >-
       ${{ case(
       github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]',
@@ -352,13 +352,18 @@ jobs:
       'tofu gate (pull requests only)') }}
     needs: [plan, pending, apply]
     if: >-
-      always() && ((github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]')
+      always() && (github.event_name == 'pull_request'
       || (github.event_name == 'pull_request_review' && needs.plan.result != 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
+      - name: Dependabot's own run plans nothing
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+        run: echo "::notice::Dependabot's runs get no plan secrets. Approve the pull request to plan it."
+
       - uses: femiwiki/terraform-github-tacos@cee54a68b757090373ee26d33fa783dbad3f0c1a  # v0.9.3
+        if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
         with:
           step: gate
           needs: ${{ toJSON(needs) }}
