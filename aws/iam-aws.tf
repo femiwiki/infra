@@ -1,6 +1,6 @@
 module "infra_aws" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-aws"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to apply the aws workspace."
@@ -19,7 +19,7 @@ resource "aws_iam_role_policy" "infra_aws" {
 
 module "infra_aws_plan" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-aws-plan"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to plan the aws workspace."

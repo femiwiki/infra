@@ -8,7 +8,7 @@ module "infra_app" {
   for_each = local.app_workspace_names
 
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-${each.key}"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to apply the app workspace."
@@ -196,7 +196,7 @@ module "infra_app_plan" {
   for_each = local.app_workspace_names
 
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-${each.key}-plan"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to plan the app workspace through the read-only Docker API."

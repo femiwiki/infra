@@ -1,6 +1,6 @@
 module "infra_mariadb" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-mariadb"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to apply the mariadb workspace."
@@ -75,7 +75,7 @@ data "aws_iam_policy_document" "infra_mariadb" {
 
 module "infra_mariadb_plan" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.8.2"
+  version            = "6.11.3"
   name               = "infra-mariadb-plan"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to plan the mariadb workspace as the read-only database account."
