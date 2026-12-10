@@ -257,11 +257,11 @@ jobs:
           echo "All green."
 
   shared-lint:
-    uses: femiwiki/.github/.github/workflows/shared-lint.yml@e9cdbc679daa992b638346deff6e7fc31a570b8b
+    uses: femiwiki/.github/.github/workflows/shared-lint.yml@f487291cb3eeddfc9d68f744e6c040aa24bee6aa
     permissions:
       contents: read
 
   required-gate:
-    uses: femiwiki/.github/.github/workflows/required-gate.yml@e9cdbc679daa992b638346deff6e7fc31a570b8b
+    uses: femiwiki/.github/.github/workflows/required-gate.yml@f487291cb3eeddfc9d68f744e6c040aa24bee6aa
     permissions:
       contents: read
