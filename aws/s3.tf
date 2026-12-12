@@ -296,14 +296,12 @@ module "uploads" {
   bucket           = "uploads-${data.aws_caller_identity.current.account_id}-${local.region}-an"
   bucket_namespace = "account-regional"
 
-  # Extension:AWS puts every object with an ACL (AmazonS3FileBackend.php's putObject),
-  # which the BucketOwnerEnforced default refuses, so ownership has to accept them.
+  # Extension:AWS sends no ACL ($wgFileBackends['s3']['useACL'] = false), so the
+  # policy, which lists neither deleted/ nor temp/, is the only public grant.
   control_object_ownership = true
-  object_ownership         = "BucketOwnerPreferred"
+  object_ownership         = "BucketOwnerEnforced"
 
-  # A public-read ACL comes even on deleted/, so ignore_public_acls leaves the
-  # policy, which lists neither deleted/ nor temp/, as the only public grant.
-  block_public_acls       = false
+  block_public_acls       = true
   ignore_public_acls      = true
   block_public_policy     = false
   restrict_public_buckets = false
