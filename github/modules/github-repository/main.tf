@@ -23,6 +23,19 @@ resource "github_repository" "repository" {
   lifecycle {
     ignore_changes = [pages]
   }
+
+  # Free on public repositories; GitHub refuses the setting on an archived one
+  dynamic "security_and_analysis" {
+    for_each = var.archived ? [] : [1]
+    content {
+      secret_scanning {
+        status = "enabled"
+      }
+      secret_scanning_push_protection {
+        status = "enabled"
+      }
+    }
+  }
 }
 
 resource "github_repository_pages" "pages" {
