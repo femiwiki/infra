@@ -97,6 +97,14 @@
 	not header Cookie *femiwikiUserID=*
 }
 
+# Recent changes with filters in the URI as sent, but not the live update's poll.
+(recent_changes_walk_requests) {
+	method GET HEAD
+	vars_regexp {http.request.orig_uri} {$FW_RC_WALK_URI:(?i)^/w/(%ED%8A%B9%EC%88%98|특수|Special)(%3A|:)(%EC%B5%9C%EA%B7%BC%EB%B0%94%EB%80%9C|최근바뀜|RecentChanges)\?|[?&]title=(%ED%8A%B9%EC%88%98|특수|Special)(%3A|:)(%EC%B5%9C%EA%B7%BC%EB%B0%94%EB%80%9C|최근바뀜|RecentChanges)&|&title=(%ED%8A%B9%EC%88%98|특수|Special)(%3A|:)(%EC%B5%9C%EA%B7%BC%EB%B0%94%EB%80%9C|최근바뀜|RecentChanges)(&|$)}
+	not vars_regexp {query} (^|&)peek=
+	not header Cookie *femiwikiUserID=*
+}
+
 # Special pages but the ones readers come for and others depend on; see special_pages.
 (special_page_requests) {
 	method GET HEAD
@@ -318,6 +326,19 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			events {$FW_SPECIAL_EVENTS:60}
 			window {$FW_SPECIAL_WINDOW:10m}
 		}
+		# Logged-out recent changes with filters, site-wide: a crawl walked every filter
+		# and August date from 2026-12-11, about one request per address.
+		zone recent_changes_walk {
+			match {
+				import recent_changes_walk_requests
+				not {
+					import reader_click
+				}
+			}
+			key recent_changes_walk
+			events {$FW_RC_WALK_EVENTS:60}
+			window {$FW_RC_WALK_WINDOW:10m}
+		}
 		# Special:Export per /24, any method and no cookie exemption since cookies are free.
 		# Nothing caches an export, and nobody exports more than a few pages in ten minutes.
 		zone export {
@@ -343,6 +364,10 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			}
 			match {
 				import special_page_requests
+				import reader_click
+			}
+			match {
+				import recent_changes_walk_requests
 				import reader_click
 			}
 			key reader_clicks
