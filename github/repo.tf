@@ -343,6 +343,19 @@ module "property_suggester_local_stats" {
   default_status_checks           = []
 }
 
+module "activitypub_keys" {
+  source      = "./modules/github-repository"
+  name        = "activitypub-keys"
+  description = "PHP library to fetch ActivityPub actors' public keys, confirm their owners and verify signed requests"
+  topics = [
+    "activitypub",
+    "http-signatures",
+    "php",
+  ]
+  required_status_checks_contexts = ["required", "semantic-pull-request"]
+  default_status_checks           = []
+}
+
 module "http_signatures" {
   source      = "./modules/github-repository"
   name        = "http-signatures"
