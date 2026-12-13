@@ -336,7 +336,7 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 				}
 			}
 			key recent_changes_walk
-			events {$FW_RC_WALK_EVENTS:60}
+			events {$FW_RC_WALK_EVENTS:20}
 			window {$FW_RC_WALK_WINDOW:10m}
 		}
 		# Special:Export per /24, any method and no cookie exemption since cookies are free.
