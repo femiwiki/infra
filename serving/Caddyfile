@@ -627,6 +627,14 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 	rewrite @fedi_actors /rest.php/fedifeeds{path}
 	rewrite /.well-known/webfinger /rest.php/fedifeeds/webfinger
 
+	# /wiki/ is the path people guess after Wikipedia; matched on the URI as sent
+	# so escapes and the query pass through unchanged
+	@wiki {
+		path /wiki /wiki/*
+		vars_regexp wiki {http.request.orig_uri} (?i)^/wiki/?(.*)$
+	}
+	redir @wiki /w/{re.wiki.1} 301
+
 	rewrite /w/api.php /api.php
 	rewrite /w/* /index.php
 
