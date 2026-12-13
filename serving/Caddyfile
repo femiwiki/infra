@@ -83,10 +83,10 @@
 	}
 }
 
-# Red links, the mobile and desktop toggle and what links here; see link_walk.
+# Red links, the mobile toggle, category paging and what links here; see link_walk.
 (link_walk_requests) {
 	path /index.php*
-	vars_regexp {query} {$FW_LINK_WALK_QUERY:(?i)(^|&)(redlink=1|mobileaction=)|(^|&)title=(%ED%8A%B9%EC%88%98|특수|Special)(%3A|:)(%EA%B0%80%EB%A6%AC%ED%82%A4%EB%8A%94%EB%AC%B8%EC%84%9C|가리키는문서|WhatLinksHere)}
+	vars_regexp {query} {$FW_LINK_WALK_QUERY:(?i)(^|&)(redlink=1|mobileaction=|(page|file|subcat)(from|until)=)|(^|&)title=(%ED%8A%B9%EC%88%98|특수|Special)(%3A|:)(%EA%B0%80%EB%A6%AC%ED%82%A4%EB%8A%94%EB%AC%B8%EC%84%9C|가리키는문서|WhatLinksHere)}
 	not header Cookie *femiwikiUserID=*
 }
 
