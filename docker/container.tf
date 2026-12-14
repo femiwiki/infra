@@ -244,6 +244,7 @@ locals {
     FW_SETTINGS = jsonencode({
       # Naver Search Advisor's public HTML tag key for femiwiki@naver.com
       wgNaverSiteVerificationKey = "8e17c8c264cfe03530591213361fe53c765056d3"
+      wgParserCacheExpireTime    = 14 * 24 * 3600
     })
 
     WG_BOUNCE_HANDLER_INTERNAL_IPS = "10.20.0.0/16"
@@ -254,7 +255,7 @@ locals {
     # The C client. The pure-PHP one spends about 14% of a page's CPU on its
     # sockets (#1073); the pecl keys start cold under pecl/ (#1134)
     FW_MAIN_CACHE    = "memcached-pecl"
-    FW_PARSER_CACHE  = "memcached-pecl"
+    FW_PARSER_CACHE  = "sqlite"
     FW_MESSAGE_CACHE = "memcached-pecl"
 
     WG_DB_SERVER          = var.proxysql_enabled ? "127.0.0.1:6033" : "${data.terraform_remote_state.aws.outputs.database_address}:3306"
@@ -414,6 +415,12 @@ resource "docker_container" "fastcgi" {
     read_only = false
   }
 
+  mounts {
+    type   = "volume"
+    source = "mediawiki-sqlite-cache"
+    target = "/var/cache/femiwiki"
+  }
+
   ulimit {
     hard = 65536
     name = "nofile"
@@ -479,6 +486,12 @@ resource "docker_container" "jobrunner" {
     file        = "/etc/mediawiki/smtp/password"
     content     = aws_iam_access_key.smtp.ses_smtp_password_v4
     permissions = "0600"
+  }
+
+  mounts {
+    type   = "volume"
+    source = "mediawiki-sqlite-cache"
+    target = "/var/cache/femiwiki"
   }
 
   ulimit {
