@@ -89,3 +89,8 @@ output "femiwiki_com_zone_id" {
   description = "The femiwiki.com hosted zone, where docker/ keeps cloudfront-origin.femiwiki.com"
   value       = aws_route53_zone.femiwiki_com.zone_id
 }
+
+output "grafana_cloudwatch_role_arn" {
+  description = "The role the Grafana CloudWatch data source assumes"
+  value       = module.grafana_cloudwatch.arn
+}
