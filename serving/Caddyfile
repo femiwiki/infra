@@ -393,6 +393,20 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			events {$FW_NO_LANGUAGE_EVENTS:30}
 			window {$FW_NO_LANGUAGE_WINDOW:10m}
 		}
+		# Go's TLS handshake under a browser User-Agent, site-wide: no browser makes it. From
+		# 2026-12 about 36,000 a day, from cloud addresses, none asking for Korean.
+		zone go_tls_browser_ua {
+			match {
+				path /index.php* /api.php* /w/*
+				header_regexp Cloudfront-Viewer-Ja4-Fingerprint {$FW_GO_TLS_JA4:^t13d131100_f57a46bbacb6_}
+				header_regexp User-Agent ^Mozilla/5\.0\s
+				not header_regexp User-Agent (?i)(bot|spider|crawl|compatible)
+				not header Cookie *femiwikiUserID=*
+			}
+			key go_tls_browser_ua
+			events {$FW_GO_TLS_EVENTS:30}
+			window {$FW_GO_TLS_WINDOW:10m}
+		}
 		# Special:Export per /24, any method and no cookie exemption since cookies are free.
 		# Nothing caches an export, and nobody exports more than a few pages in ten minutes.
 		zone export {
