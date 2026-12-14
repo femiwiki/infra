@@ -36,6 +36,9 @@ locals {
     loki_username       = "1017101"
     pyroscope_endpoint  = "https://profiles-prod-019.grafana.net"
     pyroscope_username  = "1059321"
+    # Grafana Assume Role: Grafana's AWS account and the external ID it sends
+    assume_role_account_id = "008923505280"
+    stack_id               = "1059321"
   }
 }
 
