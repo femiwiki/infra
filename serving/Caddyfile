@@ -71,6 +71,14 @@
 	}
 }
 
+# Logged-out VisualEditor links. The edit tab opens the editor with a script rather than
+# a request, so a GET for one comes from a reload, a new tab or a crawl; see edit_links.
+(edit_link_requests) {
+	method GET HEAD
+	vars_regexp {http.request.orig_uri} {$FW_EDIT_LINKS_URI:(?i)[?&]veaction=}
+	not header Cookie *femiwikiUserID=*
+}
+
 # A click on a link in a page here: the browser marks a navigation the user started.
 # Crawls fake these but send Sec-Fetch-Site none with a Referer, which browsers never do.
 (reader_click) {
@@ -265,6 +273,23 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			events {$FW_SEARCH_EVENTS:30}
 			window {$FW_SEARCH_WINDOW:10m}
 		}
+		# Searches neither from a page here nor asking for Korean, site-wide: the search box
+		# sends same-origin, so readers keep it and their address bar; crawls spread out.
+		zone search_walk {
+			match {
+				path /index.php*
+				vars_regexp {query} (^|&)search=
+				not header Cookie *femiwikiUserID=*
+				not {
+					header Sec-Fetch-Site same-origin
+					header Sec-Fetch-Site same-site
+				}
+				not header_regexp Accept-Language (?i)(^|,)\s*ko
+			}
+			key search_walk
+			events {$FW_SEARCH_WALK_EVENTS:20}
+			window {$FW_SEARCH_WALK_WINDOW:10m}
+		}
 		# History and info shared the bucket above, so a revision crawl spent it
 		# and a logged-out reader clicking 역사 was refused 95% of the time:
 		# 331 history requests an hour, 14 of them served. Counted per /24, the
@@ -339,6 +364,35 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			events {$FW_RC_WALK_EVENTS:20}
 			window {$FW_RC_WALK_WINDOW:10m}
 		}
+		# Logged-out VisualEditor links, site-wide: a crawl opened about 18,000 a day from
+		# 2026-12, none of them from Korean browsers or a click on a page here.
+		zone edit_links {
+			match {
+				import edit_link_requests
+				not {
+					import reader_click
+				}
+			}
+			key edit_links
+			events {$FW_EDIT_LINKS_EVENTS:20}
+			window {$FW_EDIT_LINKS_WINDOW:10m}
+		}
+		# A browser User-Agent with no Accept-Language, site-wide. Browsers send it on every
+		# request; declared agents (compatible;) and Google's addresses are left out.
+		zone no_language {
+			match {
+				path /index.php* /api.php* /w/*
+				header_regexp User-Agent ^Mozilla/5\.0\s\((Windows|Macintosh|X11|Linux|iPhone|iPad)
+				not header_regexp User-Agent (?i)(bot|spider|crawl|compatible)
+				not header Accept-Language *
+				not header Cookie *femiwikiUserID=*
+				not remote_ip 127.0.0.0/8
+				not client_ip {$FW_GOOGLE_CRAWLERS}
+			}
+			key no_language
+			events {$FW_NO_LANGUAGE_EVENTS:30}
+			window {$FW_NO_LANGUAGE_WINDOW:10m}
+		}
 		# Special:Export per /24, any method and no cookie exemption since cookies are free.
 		# Nothing caches an export, and nobody exports more than a few pages in ten minutes.
 		zone export {
@@ -368,6 +422,10 @@ femiwiki.com *.femiwiki.com 127.0.0.1:80 localhost:80 {
 			}
 			match {
 				import recent_changes_walk_requests
+				import reader_click
+			}
+			match {
+				import edit_link_requests
 				import reader_click
 			}
 			key reader_clicks
