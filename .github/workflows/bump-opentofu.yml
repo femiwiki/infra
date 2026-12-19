@@ -34,6 +34,7 @@ jobs:
             sed -i -E "s/^  required_version = \"[0-9.]+\"$/  required_version = \"$latest\"/" "${files[@]}"
             echo "bump=true" >> "$GITHUB_OUTPUT"
             echo "latest=$latest" >> "$GITHUB_OUTPUT"
+            echo "current=$(paste -sd, - <<< "$current")" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: peter-murray/workflow-application-token-action@dad2b81e50ce3edeb5f3b7ffbd79f731368bd668  # v5.1.1
@@ -48,9 +49,10 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           LATEST: ${{ steps.version.outputs.latest }}
+          CURRENT: ${{ steps.version.outputs.current }}
           BRANCH: bump-opentofu
         run: |
-          title="build: bump OpenTofu to $LATEST"
+          title="build: bump OpenTofu from $CURRENT to $LATEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BRANCH"
