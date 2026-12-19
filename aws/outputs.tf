@@ -72,9 +72,8 @@ output "mediawiki_role_arn" {
 # What docker/ needs to launch an app host, which it owns so one pull request
 # can add a host and its containers (femiwiki/femiwiki#577)
 output "app_host_launch" {
-  description = "AMI, network, profile and user data for an app host"
+  description = "Network, profile and user data for an app host"
   value = {
-    ami                    = data.aws_ami.amazon_linux_2_arm64.image_id
     availability_zone      = local.availability_zone
     subnet_id              = aws_subnet.main.id
     iam_instance_profile   = aws_iam_instance_profile.femiwiki.name
