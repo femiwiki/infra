@@ -74,7 +74,7 @@ output "mediawiki_role_arn" {
 output "app_host_launch" {
   description = "AMI, network, profile and user data for an app host"
   value = {
-    ami                    = data.aws_ami.amazon_linux_2_arm64.image_id
+    ami                    = local.amazon_linux_ami
     availability_zone      = local.availability_zone
     subnet_id              = aws_subnet.main.id
     iam_instance_profile   = aws_iam_instance_profile.femiwiki.name

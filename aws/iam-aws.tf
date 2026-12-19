@@ -26,7 +26,7 @@ module "infra_aws_plan" {
   enable_github_oidc = true
   oidc_subjects = [
     "femiwiki@21275875/infra@188597503:pull_request",
-    # The scheduled security group audit, .github/workflows/security-groups.yml
+    # Scheduled jobs on main: security-groups.yml and bump-ami.yml
     "femiwiki@21275875/infra@188597503:ref:refs/heads/main",
   ]
   policies = { ReadOnlyAccess = "arn:aws:iam::aws:policy/ReadOnlyAccess" }

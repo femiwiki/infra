@@ -1,0 +1,93 @@
+---
+name: bump ami
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: bump-ami
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Read-only; trusts runs on main for this
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::302617221463:role/infra-aws-plan
+          aws-region: ap-northeast-2
+
+      - name: Find the latest Amazon Linux 2023 minimal arm64 AMI
+        id: latest
+        run: |
+          ami=$(aws ec2 describe-images --owners amazon \
+            --filters 'Name=name,Values=al2023-ami-minimal-*-kernel-6.1-arm64' 'Name=ena-support,Values=true' \
+            --query 'sort_by(Images, &CreationDate)[-1].ImageId' --output text)
+          echo "ami=$ami" >> "$GITHUB_OUTPUT"
+
+      - name: Pin it in aws/ami.tf
+        id: version
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          LATEST: ${{ steps.latest.outputs.ami }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = 'aws/ami.tf';
+            const latest = process.env.LATEST;
+            if (!/^ami-[0-9a-f]+$/.test(latest)) {
+              core.setFailed(`not an AMI ID: ${latest}`);
+              return;
+            }
+            const pattern = /^( {2}amazon_linux_ami = ")(ami-[0-9a-f]+)(")$/m;
+            const text = fs.readFileSync(path, 'utf8');
+            const current = text.match(pattern)?.[2];
+            if (!current) {
+              core.setFailed(`no amazon_linux_ami line in ${path}`);
+              return;
+            }
+            core.info(`current: ${current}, latest: ${latest}`);
+            if (current === latest) {
+              core.setOutput('bump', 'false');
+              return;
+            }
+            fs.writeFileSync(path, text.replace(pattern, `$1${latest}$3`));
+            core.setOutput('bump', 'true');
+            core.setOutput('current', current);
+            core.setOutput('latest', latest);
+
+      - uses: peter-murray/workflow-application-token-action@dad2b81e50ce3edeb5f3b7ffbd79f731368bd668  # v5.1.1
+        if: steps.version.outputs.bump == 'true'
+        id: token
+        with:
+          application_id: ${{ vars.PAT_APPLICATION_ID }}
+          application_private_key: ${{ secrets.PAT_APPLICATION_PRIVATE_KEY }}
+
+      - name: Open or update the pull request
+        if: steps.version.outputs.bump == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          CURRENT: ${{ steps.version.outputs.current }}
+          LATEST: ${{ steps.version.outputs.latest }}
+          BRANCH: bump-ami
+        run: |
+          title="build(aws): bump Amazon Linux AMI from $CURRENT to $LATEST"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -a -q -m "$title"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+          body="Only hosts launched after this use the new AMI; running hosts keep theirs."
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --title "$title" --body "$body"
+          fi
