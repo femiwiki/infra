@@ -95,6 +95,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
         with:
           php-version: "8.3"
+          tools: none
           coverage: none
 
       - run: .github/scripts/post-update-test.php
@@ -112,6 +113,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
         with:
           php-version: "8.3"
+          tools: none
           coverage: none
 
       - name: The lines the apply posts to 페미위키:업데이트 are in Korean
