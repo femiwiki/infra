@@ -1,18 +1,3 @@
-data "aws_ami" "amazon_linux_2_arm64" {
-  owners      = ["amazon"]
-  most_recent = true
-
-  filter {
-    name   = "name"
-    values = ["al2023-ami-minimal-*-kernel-6.1-arm64"]
-  }
-
-  filter {
-    name   = "ena-support"
-    values = ["true"]
-  }
-}
-
 locals {
   database_hosts   = toset(["5"])
   database_primary = "5"
@@ -54,7 +39,7 @@ resource "aws_volume_attachment" "database" {
 resource "aws_instance" "database" {
   for_each = local.database_hosts
 
-  ami                         = data.aws_ami.amazon_linux_2_arm64.image_id
+  ami                         = local.amazon_linux_ami
   availability_zone           = local.availability_zone
   subnet_id                   = aws_subnet.main.id
   disable_api_termination     = true
