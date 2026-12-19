@@ -11,7 +11,7 @@ locals {
 resource "aws_instance" "app" {
   for_each = local.app_hosts.hosts
 
-  ami                         = local.launch.ami
+  ami                         = data.aws_ami.al2023_minimal_arm64.image_id
   availability_zone           = local.launch.availability_zone
   subnet_id                   = local.launch.subnet_id
   disable_api_termination     = true
@@ -82,4 +82,21 @@ resource "aws_route53_record" "cloudfront_origin" {
   zone_id = data.terraform_remote_state.aws.outputs.femiwiki_com_zone_id
   records = [aws_instance.app[local.app_hosts.serving].public_ip]
   ttl     = 60
+}
+
+# Looked up here rather than handed over by aws/, so a new release changes no
+# aws output between plan and apply (ami is ignored once a host runs)
+data "aws_ami" "al2023_minimal_arm64" {
+  owners      = ["amazon"]
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-minimal-*-kernel-6.1-arm64"]
+  }
+
+  filter {
+    name   = "ena-support"
+    values = ["true"]
+  }
 }
