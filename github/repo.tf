@@ -152,7 +152,7 @@ module "legunto" {
   topics = [
     "scribunto",
   ]
-  required_status_checks_contexts = ["required"]
+  required_status_checks_contexts = ["required", "repository-only"]
   default_status_checks           = []
 }
 
@@ -225,7 +225,7 @@ module "quibble_action" {
   ]
 
   required_pull_request_reviews   = []
-  required_status_checks_contexts = ["required", "semantic-pull-request"]
+  required_status_checks_contexts = ["required", "semantic-pull-request", "repository-only"]
   default_status_checks           = []
 }
 
