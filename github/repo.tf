@@ -421,7 +421,7 @@ resource "github_repository_file" "status_index" {
 
 # An apply waits in its workspace's environment until a Deployer approves it
 module "tacos" {
-  source = "github.com/femiwiki/terraform-github-tacos?ref=v0.9.2"
+  source = "github.com/femiwiki/terraform-github-tacos?ref=v0.9.3"
 
   repository     = module.infra.name
   environments   = ["app", "aws", "database", "docker", "gcp", "github", "grafana", "healthchecks", "mariadb"]
