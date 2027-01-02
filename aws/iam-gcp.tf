@@ -1,6 +1,6 @@
 module "infra_gcp" {
   source             = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version            = "6.11.3"
+  version            = "6.12.0"
   name               = "infra-gcp"
   use_name_prefix    = false
   description        = "Allows GitHub Actions workflows of femiwiki/infra to plan and apply the gcp workspace."

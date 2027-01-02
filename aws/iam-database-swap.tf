@@ -1,6 +1,6 @@
 module "database_swap" {
   source          = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version         = "6.11.3"
+  version         = "6.12.0"
   name            = "database-swap"
   use_name_prefix = false
   description     = "Allows the database swap workflow of femiwiki/infra to replace the primary database host."
