@@ -2,7 +2,7 @@
 # external ID. IAM cannot limit metric reads to some metrics.
 module "grafana_cloudwatch" {
   source          = "terraform-aws-modules/iam/aws//modules/iam-role"
-  version         = "6.11.3"
+  version         = "6.12.0"
   name            = "grafana-cloudwatch"
   use_name_prefix = false
   description     = "Lets the Grafana Cloud CloudWatch data source read CloudWatch metrics."
